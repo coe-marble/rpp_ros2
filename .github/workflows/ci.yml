@@ -61,7 +61,12 @@ jobs:
           source /opt/ros/lyrical/setup.bash
           colcon build --base-paths rpp_dev/src/rpp_cpp --symlink-install --cmake-args -DBUILD_TESTING=OFF -DPython3_EXECUTABLE=/opt/rpp-test-venv/bin/python
           source install/setup.bash
+          rpp init-home
+          rpp library register "$PWD/rpp_dev/src/rpp_interfaces" --link
+          colcon build --base-paths rpp_dev/src/rpp_interfaces --symlink-install --cmake-args -DBUILD_TESTING=OFF -DPython3_EXECUTABLE=/opt/rpp-test-venv/bin/python
+          source install/setup.bash
           colcon build --base-paths rpp_dev/src/rpp_ros2 --symlink-install --cmake-args -DBUILD_TESTING=ON -DPython3_EXECUTABLE=/opt/rpp-test-venv/bin/python
           source install/setup.bash
+          rpp library register "$PWD/rpp_dev/src/rpp_ros2" --link
           colcon test --packages-select rpp_ros2 --event-handlers console_direct+
           colcon test-result --test-result-base build/rpp_ros2/test_results --verbose
