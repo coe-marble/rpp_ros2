@@ -84,6 +84,13 @@ if(BUILD_TESTING)
   ament_add_gtest(test_slot_manager_ros_cpp test/test_slot_manager_ros.cpp)
   target_link_libraries(test_slot_manager_ros_cpp rpp_ros2_helpers rclcpp::rclcpp)
 
+  # These tests instantiate many ROS and Eigen templates and do not benchmark optimized code.
+  if(CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
+    foreach(test_target test_measurement_sources test_slot_manager_ros_cpp)
+      target_compile_options(${test_target} PRIVATE "$<$<CONFIG:Release>:-O1>")
+    endforeach()
+  endif()
+
   ament_add_pytest_test(test_slot_manager_ros test/test_slot_manager_ros.py)
   ament_add_pytest_test(test_component_lookup test/test_component_lookup.py)
   ament_add_pytest_test(test_plugin_discovery test/test_plugin_discovery.py)
