@@ -24,10 +24,10 @@ public:
   {
     auto result = common_options(context, node, orientation_mask | angular_velocity_mask | acceleration_mask,
       {"orientation", "angular_velocity", "linear_acceleration"});
-    SourceParameters parameters(context, node);
-    result.remove_gravity = parameters.get<bool>("remove_gravity");
-    result.unknown_covariance_variance = parameters.get<double>("unknown_covariance_variance");
-    const auto world = parameters.get<std::string>("imu_world_frame");
+    result.remove_gravity = context.get_parameter<bool>("remove_gravity");
+    result.unknown_covariance_variance =
+      context.get_parameter<double>("unknown_covariance_variance");
+    const auto world = context.get_parameter<std::string>("imu_world_frame");
     if (!world.empty()) {result.imu_world = world;}
     if (!std::isfinite(result.unknown_covariance_variance) || result.unknown_covariance_variance < 0) {
       throw std::invalid_argument("Unknown IMU covariance variance must be finite and nonnegative");

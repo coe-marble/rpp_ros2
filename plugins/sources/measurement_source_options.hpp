@@ -53,43 +53,11 @@ inline std::vector<ParameterDescription> source_parameters(const std::string& ch
     ParameterDescription::create<std::string>("body_frame", "base_link"),
     ParameterDescription::create<std::vector<bool>>("axes", std::vector<bool>{}),
     ParameterDescription::create<std::int64_t>("queue_size", 128),
-    ParameterDescription::create<bool>("two_d_mode", false)};
+    ParameterDescription::create<bool>("two_d_mode", false),
+    ParameterDescription::create<std::vector<double>>("measurement_covariance_override")};
   parameters.insert(parameters.end(), specific.begin(), specific.end());
   return parameters;
 }
-
-// Only the concrete decoder asks for its own extra parameters. The prefix is
-// optional ROS configuration; channel stays component-local so several channels
-// can share the same sensor settings without overriding each other.
-class SourceParameters
-{
-public:
-  SourceParameters(const rpp::ComponentContext& context, rclcpp::Node& node)
-  : context_(context), node_(node), prefix_(context.get_parameter<std::string>("parameter_prefix"))
-  {
-    const auto separator = prefix_.find_last_of('.');
-    if (separator != std::string::npos) {parent_ = prefix_.substr(0, separator);}
-  }
-
-  template<class Value>
-  Value get(const std::string& name, bool shared = false) const
-  {
-    auto value = context_.get_parameter<Value>(name);
-    if (shared && !parent_.empty()) {value = ros_parameter(parent_ + "." + name, value);}
-    return prefix_.empty() ? value : ros_parameter(prefix_ + "." + name, value);
-  }
-
-private:
-  template<class Value>
-  Value ros_parameter(const std::string& name, const Value& fallback) const
-  {
-    if (node_.has_parameter(name)) {return node_.get_parameter(name).get_value<Value>();}
-    return ros_helpers::parameter(node_, name, fallback);
-  }
-  const rpp::ComponentContext& context_;
-  rclcpp::Node& node_;
-  std::string prefix_, parent_;
-};
 
 struct SourceOptions
 {
@@ -104,25 +72,34 @@ struct SourceOptions
 inline SourceOptions common_options(const rpp::ComponentContext& context, rclcpp::Node& node,
   std::uint16_t supported, std::initializer_list<const char*> channels)
 {
-  SourceParameters parameters(context, node);
+  const auto prefix = context.get_parameter<std::string>("parameter_prefix");
+  // Only subscription transport settings may be overridden by the ROS host.
+  const auto transport = [&](const std::string & name, auto fallback) {
+      if (prefix.empty()) {return fallback;}
+      const auto resolved = prefix + "." + name;
+      if (node.has_parameter(resolved)) {
+        return node.get_parameter(resolved).get_value<decltype(fallback)>();
+      }
+      return ros_helpers::parameter(node, resolved, fallback);
+    };
   SourceOptions options;
   options.channel = context.get_parameter<std::string>("channel");
   bool known_channel = false;
   for (const auto channel : channels) {known_channel |= options.channel == channel;}
   if (!known_channel) {throw std::invalid_argument("Invalid channel for this ROS measurement source");}
-  options.topic = parameters.get<std::string>("topic");
-  options.resource = parameters.get<std::string>("resource", true);
-  options.world = parameters.get<std::string>("world_frame", true);
-  options.body = parameters.get<std::string>("body_frame", true);
-  options.two_d = parameters.get<bool>("two_d_mode", true);
-  const auto capacity = parameters.get<std::int64_t>("queue_size");
+  options.topic = transport("topic", context.get_parameter<std::string>("topic"));
+  options.resource = context.get_parameter<std::string>("resource");
+  options.world = context.get_parameter<std::string>("world_frame");
+  options.body = context.get_parameter<std::string>("body_frame");
+  options.two_d = context.get_parameter<bool>("two_d_mode");
+  const auto capacity = transport("queue_size", context.get_parameter<std::int64_t>("queue_size"));
   const bool world_coordinates = (supported & pose_mask) || options.two_d;
   if (capacity < 1 || capacity > 4096 || options.resource.empty() || options.body.empty() ||
     (world_coordinates && (options.world.empty() || options.world == options.body))) {
     throw std::invalid_argument("Invalid ROS source frames, resource or queue size");
   }
   options.capacity = static_cast<std::size_t>(capacity);
-  auto axes = parameters.get<std::vector<bool>>("axes");
+  auto axes = context.get_parameter<std::vector<bool>>("axes");
   if (axes.empty()) {
     axes.resize(15);
     for (std::size_t role = 0; role < 15; ++role) {axes[role] = supported & (1u << role);}
@@ -138,18 +115,18 @@ inline SourceOptions common_options(const rpp::ComponentContext& context, rclcpp
   return options;
 }
 
-inline void pose_options(const SourceParameters& parameters, SourceOptions& options)
+inline void pose_options(const rpp::ComponentContext & context, SourceOptions & options)
 {
-  options.relative = parameters.get<bool>("relative");
-  options.differential = parameters.get<bool>("differential");
+  options.relative = context.get_parameter<bool>("relative");
+  options.differential = context.get_parameter<bool>("differential");
   if (options.relative && options.differential) {
     throw std::invalid_argument("A pose source cannot be both relative and differential");
   }
 }
 
-inline void configured_covariance(const SourceParameters& parameters, SourceOptions& options)
+inline void configured_covariance(const rpp::ComponentContext & context, SourceOptions & options)
 {
-  const auto values = parameters.get<std::vector<double>>("covariance");
+  const auto values = context.get_parameter<std::vector<double>>("covariance");
   if (values.empty() && options.topic.empty()) {return;}
   if (values.size() != 6 && values.size() != 36) {
     throw std::invalid_argument("A ROS measurement without covariance needs six diagonal or 36 row-major covariance values");

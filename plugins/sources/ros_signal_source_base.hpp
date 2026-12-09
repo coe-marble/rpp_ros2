@@ -21,7 +21,8 @@ public:
     auto runtime = acquire_adapter_runtime(context.get_parameter<std::string>("runtime_node_name"),
       rclcpp::NodeOptions{}, context.get_parameter<std::string>("runtime_group"));
     auto options = Decoder::options(context, runtime->node());
-    auto queue = std::make_shared<MeasurementQueue>(options);
+    auto queue = std::make_shared<MeasurementQueue>(
+      options, context.get_parameter<std::vector<double>>("measurement_covariance_override"));
     std::shared_ptr<MeasurementSubscription<Decoder>> subscription;
     if (!queue->layout.fields().empty()) {
       subscription = acquire_subscription<Decoder>(runtime, options);

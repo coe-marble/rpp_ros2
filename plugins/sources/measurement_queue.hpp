@@ -39,7 +39,10 @@ struct MeasurementQueue
   std::vector<std::shared_ptr<NumericSample>> samples;
   std::size_t head{0}, count{0}, next_slot{0};
 
-  explicit MeasurementQueue(const SourceOptions& config) : channel(config.channel)
+  explicit MeasurementQueue(
+    const SourceOptions & config,
+    const std::vector<double> & covariance = {})
+  : channel(config.channel)
   {
     measured = config.selection & channel_mask(config.channel);
     if (config.channel == "pose" && config.differential) {measured <<= 6;}
@@ -60,6 +63,7 @@ struct MeasurementQueue
         quantity, 1, role < 6 ? config.world : config.body, config.body, config.resource});
     }
     layout = rpp_interfaces::FieldLayout(std::move(fields));
+    if (!covariance.empty()) {prepare_covariance_override(covariance);}
     fifo.resize(config.capacity);
     samples.reserve(config.capacity);
     for (std::size_t slot = 0; slot < config.capacity; ++slot) {
@@ -94,7 +98,8 @@ struct MeasurementQueue
         sample->values[row] = forced & (1u << roles[row]) ? 0.0 : values[roles[row]];
         for (std::size_t column = 0; column < roles.size(); ++column) {
           const bool constrained = (forced & (1u << roles[row])) || (forced & (1u << roles[column]));
-          const auto value = covariance(roles[row], roles[column]);
+          const auto value = covariance_override_.empty() ? covariance(roles[row], roles[column]) :
+            covariance_override_[row * roles.size() + column];
           if (!constrained && !std::isfinite(value)) {return PushResult::invalid_covariance;}
           sample->covariance[row * roles.size() + column] = constrained ? (row == column ? 1e-6 : 0.0) :
             row == column ? ros_helpers::normalize_measurement_variance(value) : value;
@@ -124,6 +129,44 @@ struct MeasurementQueue
       rpp::ListConst<double>(static_cast<capnp::List<double>::Reader>(sample->covariance), sample),
       sample->time, rpp_interfaces::contract::CODE_OK};
   }
+
+private:
+  void prepare_covariance_override(const std::vector<double> & values)
+  {
+    const auto width = layout.tangent_size();
+    if (values.size() != width && values.size() != width * width) {
+      throw std::invalid_argument(
+              "measurement_covariance_override must match the source's emitted tangent layout");
+    }
+    Eigen::MatrixXd matrix = Eigen::MatrixXd::Zero(width, width);
+    if (values.size() == width) {
+      for (std::size_t index = 0; index < width; ++index) {matrix(index, index) = values[index];}
+    } else {
+      for (std::size_t row = 0; row < width; ++row) {
+        for (std::size_t column = 0; column < width; ++column) {
+          matrix(row, column) = values[row * width + column];
+        }
+      }
+    }
+    Eigen::LDLT<Eigen::MatrixXd> factor;
+    if (!matrix.allFinite() || !matrix.isApprox(matrix.transpose(), 1e-12)) {
+      throw std::invalid_argument("measurement_covariance_override must be finite and symmetric");
+    }
+    factor.compute(matrix);
+    if (factor.info() != Eigen::Success || !factor.vectorD().allFinite() ||
+      factor.vectorD().minCoeff() < 0.0)
+    {
+      throw std::invalid_argument("measurement_covariance_override must be positive semidefinite");
+    }
+    covariance_override_.resize(width * width);
+    for (std::size_t row = 0; row < width; ++row) {
+      for (std::size_t column = 0; column < width; ++column) {
+        covariance_override_[row * width + column] = matrix(row, column);
+      }
+    }
+  }
+
+  std::vector<double> covariance_override_;
 };
 
 }  // namespace rpp_ros2::sources

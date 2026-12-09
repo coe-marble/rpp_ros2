@@ -30,13 +30,12 @@ public:
   static SourceOptions options(const rpp::ComponentContext& context, rclcpp::Node& node)
   {
     auto result = common_options(context, node, pose_mask, {"pose"});
-    SourceParameters parameters(context, node);
-    pose_options(parameters, result);
-    const auto child = parameters.get<std::string>("pose_child_frame");
+    pose_options(context, result);
+    const auto child = context.get_parameter<std::string>("pose_child_frame");
     if (!child.empty()) {result.pose_child = child;}
-    if constexpr (!WithCovariance) {configured_covariance(parameters, result);}
+    if constexpr (!WithCovariance) {configured_covariance(context, result);}
     if constexpr (!Stamped) {
-      result.source_frame = parameters.get<std::string>("source_frame");
+      result.source_frame = context.get_parameter<std::string>("source_frame");
       if (result.source_frame.empty()) {result.source_frame = result.world;}
     }
     return result;

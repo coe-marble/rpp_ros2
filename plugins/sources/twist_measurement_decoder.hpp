@@ -27,10 +27,9 @@ public:
   static SourceOptions options(const rpp::ComponentContext& context, rclcpp::Node& node)
   {
     auto result = common_options(context, node, twist_mask, {"twist"});
-    SourceParameters parameters(context, node);
-    if constexpr (!WithCovariance) {configured_covariance(parameters, result);}
+    if constexpr (!WithCovariance) {configured_covariance(context, result);}
     if constexpr (!Stamped) {
-      result.source_frame = parameters.get<std::string>("source_frame");
+      result.source_frame = context.get_parameter<std::string>("source_frame");
       if (result.source_frame.empty()) {result.source_frame = result.body;}
     }
     return result;

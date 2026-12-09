@@ -24,7 +24,7 @@ public:
   static SourceOptions options(const rpp::ComponentContext& context, rclcpp::Node& node)
   {
     auto result = common_options(context, node, pose_mask | twist_mask, {"pose", "twist"});
-    pose_options(SourceParameters(context, node), result);
+    pose_options(context, result);
     return result;
   }
 

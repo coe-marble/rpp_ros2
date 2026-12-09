@@ -157,6 +157,35 @@ TEST(MeasurementSources, RetainedViewsHoldTheirSlotsUntilReleased)
   EXPECT_DOUBLE_EQ(std::get<0>(third)[0], 3.0);
 }
 
+TEST(MeasurementSources, ConfiguredCovarianceUsesEmittedFieldOrder)
+{
+  sources::SourceOptions options;
+  options.channel = "pose";
+  options.topic = "pose";
+  options.resource = "base";
+  options.world = "map";
+  options.body = "base_link";
+  options.selection = (1u << 0) | (1u << 5);
+  EXPECT_THROW(sources::MeasurementQueue(options, {1.0}), std::invalid_argument);
+  EXPECT_THROW(sources::MeasurementQueue(options, {1.0, 2.0, 2.0, 1.0}), std::invalid_argument);
+  sources::MeasurementQueue queue(options, {2.0, 0.25, 0.25, 3.0});
+  queue.active.store(true);
+  sources::MeasurementValues values{};
+  const sources::MeasurementCovariance sensor_covariance =
+    sources::MeasurementCovariance::Identity();
+  ASSERT_EQ(queue.push(options.selection, values, sensor_covariance, 0),
+    sources::PushResult::accepted);
+  const auto [sample, covariance, time, status] = queue.read();
+  ASSERT_EQ(status, contract::CODE_OK);
+  EXPECT_EQ(sample.size(), 2u);
+  EXPECT_EQ(time, 0u);
+  ASSERT_EQ(covariance.size(), 4u);
+  EXPECT_DOUBLE_EQ(covariance[0], 2.0);
+  EXPECT_DOUBLE_EQ(covariance[1], 0.25);
+  EXPECT_DOUBLE_EQ(covariance[2], 0.25);
+  EXPECT_DOUBLE_EQ(covariance[3], 3.0);
+}
+
 TEST(MeasurementSources, RejectionReasonsDistinguishInvalidDataFromUnreadAndRetainedCapacity)
 {
   sources::SourceOptions options;
