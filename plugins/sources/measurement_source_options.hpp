@@ -73,26 +73,36 @@ inline SourceOptions common_options(const rpp::ComponentContext& context, rclcpp
   std::uint16_t supported, std::initializer_list<const char*> channels)
 {
   const auto prefix = context.get_parameter<std::string>("parameter_prefix");
-  // Only subscription transport settings may be overridden by the ROS host.
-  const auto transport = [&](const std::string & name, auto fallback) {
-      if (prefix.empty()) {return fallback;}
-      const auto resolved = prefix + "." + name;
-      if (node.has_parameter(resolved)) {
-        return node.get_parameter(resolved).get_value<decltype(fallback)>();
+  const auto ros_setting = [&](const std::string & name, auto fallback) {
+      if (node.has_parameter(name)) {
+        return node.get_parameter(name).get_value<decltype(fallback)>();
       }
-      return ros_helpers::parameter(node, resolved, fallback);
+      return ros_helpers::parameter(node, name, fallback);
     };
   SourceOptions options;
   options.channel = context.get_parameter<std::string>("channel");
   bool known_channel = false;
   for (const auto channel : channels) {known_channel |= options.channel == channel;}
   if (!known_channel) {throw std::invalid_argument("Invalid channel for this ROS measurement source");}
-  options.topic = transport("topic", context.get_parameter<std::string>("topic"));
+  options.topic = context.get_parameter<std::string>("topic");
   options.resource = context.get_parameter<std::string>("resource");
   options.world = context.get_parameter<std::string>("world_frame");
   options.body = context.get_parameter<std::string>("body_frame");
   options.two_d = context.get_parameter<bool>("two_d_mode");
-  const auto capacity = transport("queue_size", context.get_parameter<std::int64_t>("queue_size"));
+  auto capacity = context.get_parameter<std::int64_t>("queue_size");
+  if (!prefix.empty()) {
+    options.topic = ros_setting(prefix + ".topic", options.topic);
+    capacity = ros_setting(prefix + ".queue_size", capacity);
+    const auto separator = prefix.rfind('.');
+    if (separator != std::string::npos) {
+      const auto name = prefix.substr(0, separator) + ".two_d_mode";
+      const auto & overrides = node.get_node_parameters_interface()->get_parameter_overrides();
+      // Only a supplied ROS setting overrides the component's planar projection.
+      if (node.has_parameter(name) || overrides.count(name) != 0) {
+        options.two_d = ros_setting(name, options.two_d);
+      }
+    }
+  }
   const bool world_coordinates = (supported & pose_mask) || options.two_d;
   if (capacity < 1 || capacity > 4096 || options.resource.empty() || options.body.empty() ||
     (world_coordinates && (options.world.empty() || options.world == options.body))) {
