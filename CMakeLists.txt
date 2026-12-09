@@ -48,6 +48,7 @@ target_include_directories(rpp_ros2_helpers INTERFACE
 )
 target_link_libraries(rpp_ros2_helpers INTERFACE
   rpp_cpp::rpp_cpp
+  rpp_interfaces::rpp_interfaces
   rclcpp::rclcpp
   "${cpp_typesupport_target}"
 )

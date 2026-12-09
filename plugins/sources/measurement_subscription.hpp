@@ -62,6 +62,8 @@ public:
       });
   }
 
+  std::string topic() const {return subscription_->get_topic_name();}
+
 private:
   bool any_active() const
   {return options_.selection != 0;}

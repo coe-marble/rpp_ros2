@@ -1,6 +1,8 @@
 #pragma once
 
 #include <rpp_cpp/plugin.hpp>
+#include <rpp_ros2/ros_source_endpoint.hpp>
+#include <rosidl_runtime_cpp/traits.hpp>
 #include <rpp_plugin_types/rpp_interfaces/SignalSource.hpp>
 #include "measurement_subscription.hpp"
 
@@ -9,7 +11,7 @@ namespace rpp_ros2::sources
 // Only lifecycle and numeric buffering are shared. Decoder fixes the ROS message
 // type, callback, and parameter description at compile time.
 template<class Decoder>
-class SignalSourceBase : public rpp_interfaces::SignalSource
+class RosSignalSourceBase : public rpp_interfaces::SignalSource, public RosSourceEndpoint
 {
 public:
   static inline const std::vector<ParameterDescription> PARAMETERS = Decoder::parameters();
@@ -56,6 +58,12 @@ public:
     if (!queue_) {throw std::logic_error("Configure the ROS source first");}
     return queue_->layout.description();
   }
+
+  std::string source_topic() const override
+  {return subscription_ ? subscription_->topic() : std::string{};}
+
+  std::string source_topic_type() const override
+  {return rosidl_generator_traits::name<typename Decoder::Message>();}
 
   SourceSample read() override
   {
