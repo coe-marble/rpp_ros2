@@ -54,13 +54,13 @@ public:
     grid.currentKnown() = false;
 
     const capnp::Data::Reader cells(message->data.data(), message->data.size());
-    auto borrowed = std::make_shared<rpp::BorrowedDataFields>();
+    auto borrowed = std::make_unique<rpp::BorrowedDataFields>();
     borrowed->set(
       rpp::DataConst(cells, std::move(message)), Snapshot::Fields::planar,
       rpp_schema::rpp_interfaces::Costmap2D::Fields::cells);
     const auto metadata = static_cast<Snapshot::CapnpType::Reader>(map->as_const());
     return std::make_shared<const Snapshot::Const>(
-      metadata, std::move(map), std::move(borrowed));
+      Snapshot::Const::construct_with_borrowed(metadata, std::move(map), std::move(borrowed)));
   }
 };
 
