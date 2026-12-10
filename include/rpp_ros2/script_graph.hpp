@@ -39,6 +39,17 @@ public:
     return entry;
   }
 
+  Port & capability_port(
+    const std::string & owner, const std::string & key, const std::string & name,
+    std::uint8_t direction, const std::string & interface_type,
+    const std::string & interface_variant = {})
+  {
+    auto & entry = port(owner, key, name, direction);
+    entry.interface_type = interface_type;
+    entry.interface_variant = interface_variant;
+    return entry;
+  }
+
   bool has_port(const std::string & id) {return find_port(id) != nullptr;}
 
   void bind(const std::string & from, const std::string & to, const std::string & scope = {},

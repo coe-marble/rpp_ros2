@@ -1,90 +1,96 @@
 {
-  "Library": "rpp_ros2",
-  "Plugins": [
-    {
-      "Type": "file",
-      "Path": "plugins/sinks/ros_twist_command_sink.hpp",
-      "Name": "RosTwistCommandSink",
-      "PluginType": "rpp_interfaces::SignalSink"
-    },
-    {
-      "Type": "file",
-      "Path": "plugins/sinks/ros_wrench_command_sink.hpp",
-      "Name": "RosWrenchCommandSink",
-      "PluginType": "rpp_interfaces::SignalSink"
-    },
-    {
-      "Type": "file",
-      "Path": "plugins/sources/ros_imu_measurement_source.hpp",
-      "Name": "RosImuMeasurementSource",
-      "PluginType": "rpp_interfaces::SignalSource"
-    },
-    {
-      "Type": "file",
-      "Path": "plugins/sources/ros_odometry_measurement_source.hpp",
-      "Name": "RosOdometryMeasurementSource",
-      "PluginType": "rpp_interfaces::SignalSource"
-    },
-    {
-      "Type": "file",
-      "Path": "plugins/sources/ros_pose_measurement_source.hpp",
-      "Name": "RosPoseMeasurementSource",
-      "PluginType": "rpp_interfaces::SignalSource"
-    },
-    {
-      "Type": "file",
-      "Path": "plugins/sources/ros_twist_measurement_source.hpp",
-      "Name": "RosTwistMeasurementSource",
-      "PluginType": "rpp_interfaces::SignalSource"
-    },
-    {
-      "Type": "file",
-      "Path": "plugins/sources/ros_pose_stamped_measurement_source.hpp",
-      "Name": "RosPoseStampedMeasurementSource",
-      "PluginType": "rpp_interfaces::SignalSource"
-    },
-    {
-      "Type": "file",
-      "Path": "plugins/sources/ros_pose_with_covariance_measurement_source.hpp",
-      "Name": "RosPoseWithCovarianceMeasurementSource",
-      "PluginType": "rpp_interfaces::SignalSource"
-    },
-    {
-      "Type": "file",
-      "Path": "plugins/sources/ros_pose_with_covariance_stamped_measurement_source.hpp",
-      "Name": "RosPoseWithCovarianceStampedMeasurementSource",
-      "PluginType": "rpp_interfaces::SignalSource"
-    },
-    {
-      "Type": "file",
-      "Path": "plugins/sources/ros_twist_stamped_measurement_source.hpp",
-      "Name": "RosTwistStampedMeasurementSource",
-      "PluginType": "rpp_interfaces::SignalSource"
-    },
-    {
-      "Type": "file",
-      "Path": "plugins/sources/ros_twist_with_covariance_measurement_source.hpp",
-      "Name": "RosTwistWithCovarianceMeasurementSource",
-      "PluginType": "rpp_interfaces::SignalSource"
-    },
-    {
-      "Type": "file",
-      "Path": "plugins/sources/ros_twist_with_covariance_stamped_measurement_source.hpp",
-      "Name": "RosTwistWithCovarianceStampedMeasurementSource",
-      "PluginType": "rpp_interfaces::SignalSource"
-    },
-    {
-      "Type": "file",
-      "Path": "plugins/sinks/ros_twist_stamped_command_sink.hpp",
-      "Name": "RosTwistStampedCommandSink",
-      "PluginType": "rpp_interfaces::SignalSink"
-    },
-    {
-      "Type": "file",
-      "Path": "plugins/sinks/ros_wrench_stamped_command_sink.hpp",
-      "Name": "RosWrenchStampedCommandSink",
-      "PluginType": "rpp_interfaces::SignalSink"
-    }
-  ],
-  "PluginTypes": []
+    "Library": "rpp_ros2",
+    "Plugins": [
+        {
+            "Type": "file",
+            "Path": "plugins/sinks/ros_twist_command_sink.hpp",
+            "Name": "RosTwistCommandSink",
+            "PluginType": "rpp_interfaces::SignalSink"
+        },
+        {
+            "Type": "file",
+            "Path": "plugins/sinks/ros_wrench_command_sink.hpp",
+            "Name": "RosWrenchCommandSink",
+            "PluginType": "rpp_interfaces::SignalSink"
+        },
+        {
+            "Type": "file",
+            "Path": "plugins/sources/ros_imu_measurement_source.hpp",
+            "Name": "RosImuMeasurementSource",
+            "PluginType": "rpp_interfaces::SignalSource"
+        },
+        {
+            "Type": "file",
+            "Path": "plugins/sources/ros_odometry_measurement_source.hpp",
+            "Name": "RosOdometryMeasurementSource",
+            "PluginType": "rpp_interfaces::SignalSource"
+        },
+        {
+            "Type": "file",
+            "Path": "plugins/sources/ros_pose_measurement_source.hpp",
+            "Name": "RosPoseMeasurementSource",
+            "PluginType": "rpp_interfaces::SignalSource"
+        },
+        {
+            "Type": "file",
+            "Path": "plugins/sources/ros_twist_measurement_source.hpp",
+            "Name": "RosTwistMeasurementSource",
+            "PluginType": "rpp_interfaces::SignalSource"
+        },
+        {
+            "Type": "file",
+            "Path": "plugins/sources/ros_pose_stamped_measurement_source.hpp",
+            "Name": "RosPoseStampedMeasurementSource",
+            "PluginType": "rpp_interfaces::SignalSource"
+        },
+        {
+            "Type": "file",
+            "Path": "plugins/sources/ros_pose_with_covariance_measurement_source.hpp",
+            "Name": "RosPoseWithCovarianceMeasurementSource",
+            "PluginType": "rpp_interfaces::SignalSource"
+        },
+        {
+            "Type": "file",
+            "Path": "plugins/sources/ros_pose_with_covariance_stamped_measurement_source.hpp",
+            "Name": "RosPoseWithCovarianceStampedMeasurementSource",
+            "PluginType": "rpp_interfaces::SignalSource"
+        },
+        {
+            "Type": "file",
+            "Path": "plugins/sources/ros_twist_stamped_measurement_source.hpp",
+            "Name": "RosTwistStampedMeasurementSource",
+            "PluginType": "rpp_interfaces::SignalSource"
+        },
+        {
+            "Type": "file",
+            "Path": "plugins/sources/ros_twist_with_covariance_measurement_source.hpp",
+            "Name": "RosTwistWithCovarianceMeasurementSource",
+            "PluginType": "rpp_interfaces::SignalSource"
+        },
+        {
+            "Type": "file",
+            "Path": "plugins/sources/ros_twist_with_covariance_stamped_measurement_source.hpp",
+            "Name": "RosTwistWithCovarianceStampedMeasurementSource",
+            "PluginType": "rpp_interfaces::SignalSource"
+        },
+        {
+            "Type": "file",
+            "Path": "plugins/sinks/ros_twist_stamped_command_sink.hpp",
+            "Name": "RosTwistStampedCommandSink",
+            "PluginType": "rpp_interfaces::SignalSink"
+        },
+        {
+            "Type": "file",
+            "Path": "plugins/sinks/ros_wrench_stamped_command_sink.hpp",
+            "Name": "RosWrenchStampedCommandSink",
+            "PluginType": "rpp_interfaces::SignalSink"
+        },
+        {
+            "Type": "file",
+            "Path": "plugins/sources/ros_costmap_reader.hpp",
+            "Name": "RosCostmapReader",
+            "PluginType": "rpp_interfaces::CostmapReader"
+        }
+    ],
+    "PluginTypes": []
 }
